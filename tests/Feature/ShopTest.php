@@ -24,6 +24,11 @@ class ShopTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Mug')->assertSee('₹249.00');
     }
 
+    public function test_footer_says_this_is_a_trial_site(): void
+    {
+        $this->get('/')->assertSee('© 2026 Mini Shop. Trial site: orders are not real and no payment is taken.');
+    }
+
     public function test_customer_can_register(): void
     {
         $this->post('/register', ['name' => 'Asha', 'email' => 'asha@example.com', 'password' => 'secret-pass', 'password_confirmation' => 'secret-pass'])
