@@ -1,4 +1,4 @@
-# Mini Shop
+# Mini Shop Pradeep
 
 A small Laravel shop for testing ticket-to-deployment automation. No payment is taken.
 
