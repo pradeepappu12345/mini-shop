@@ -21,10 +21,10 @@ One-time setup:
 3. Copy `deploy/update.sh` to `~/domains/<domain>/mini-shop/deploy/` and run it once.
 4. In hPanel, add a Cron Job that runs every minute:
 
-       /bin/bash $HOME/domains/<domain>/mini-shop/deploy/update.sh <domain> >> $HOME/domains/<domain>/update.log 2>&1
+       /bin/bash /home/<user>/domains/<domain>/mini-shop/deploy/update.sh <domain>
 
 The first update creates `.env`, the app key and the SQLite database. Later updates keep them and back up the database first, in `~/domains/<domain>/backups`.
 
-If an update fails partway, the site stays in maintenance mode and that version is not retried. Read `update.log`, then merge a fix.
+If an update fails partway, the site stays in maintenance mode and that version is not retried. Read `~/domains/<domain>/update.log`, then merge a fix.
 
 If the repository becomes private, the site needs a read-only deploy key to fetch updates.

@@ -16,6 +16,7 @@ main() {
 
     exec 9> "$site/.update.lock"
     flock -n 9 || exit 0
+    exec >> "$site/update.log" 2>&1
 
     want=$(timeout 30 git ls-remote "$repo" refs/heads/ready | cut -f1)
     [[ "$want" =~ ^[0-9a-f]{40}$ ]] || exit 0
