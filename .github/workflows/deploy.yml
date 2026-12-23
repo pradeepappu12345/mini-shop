@@ -18,16 +18,26 @@ jobs:
 
   deploy:
     needs: tests
-    # Skipped until the DEPLOY_DOMAIN repository variable is set.
-    if: github.ref == 'refs/heads/main' && vars.DEPLOY_DOMAIN != ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+      DOMAIN: close-mediumaquamarine-guanaco-64.hostingersite.com
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_PORT: ${{ secrets.SSH_PORT }}
       SSH_USER: ${{ secrets.SSH_USER }}
     steps:
+      - name: Check that all secrets are set
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          missing=0
+          for name in SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing"; missing=1; }
+          done
+          exit $missing
+
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
