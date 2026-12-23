@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs on the server before files are copied: checks the target, then backs up the database.
+# Runs on the server before files are copied: checks the target, then pauses the site.
 # Usage: bash <this file> <domain>
 set -euo pipefail
 
@@ -20,14 +20,10 @@ mkdir -p "$app"
 if [ -f "$app/database/database.sqlite" ]; then
     php_bin=php
     for v in 83 84 85; do [ -x "/opt/alt/php$v/usr/bin/php" ] && { php_bin="/opt/alt/php$v/usr/bin/php"; break; }; done
-    # A release that cannot start must not block the backup or the fix being deployed.
+    # A release that cannot start must not block the fix being deployed.
     if [ -f "$app/vendor/autoload.php" ]; then
         "$php_bin" "$app/artisan" down --retry=30 || echo "Maintenance mode could not be turned on; continuing."
     fi
-    mkdir -p "$site/backups"
-    cp "$app/database/database.sqlite" "$site/backups/$(date +%Y%m%d-%H%M%S).sqlite"
-    ls -1t "$site"/backups/*.sqlite | tail -n +21 | xargs -r rm --
-    echo "Database backed up."
 fi
 }
 

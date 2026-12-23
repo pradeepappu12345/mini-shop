@@ -23,7 +23,7 @@ One-time setup:
 
        /bin/bash /home/<user>/domains/<domain>/mini-shop/deploy/update.sh <domain>
 
-The first update creates `.env`, the app key and the SQLite database. Later updates keep them and back up the database first, in `~/domains/<domain>/backups`.
+The first update creates `.env`, the app key and the SQLite database. Later updates keep them. The database is not backed up before an update.
 
 If an update fails partway, the site may stay in maintenance mode, and that version is not retried. Read `~/domains/<domain>/update.log`, then merge a fix.
 
