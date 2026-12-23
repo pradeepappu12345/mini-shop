@@ -23,20 +23,11 @@ jobs:
     timeout-minutes: 15
     env:
       DOMAIN: close-mediumaquamarine-guanaco-64.hostingersite.com
-      SSH_HOST: ${{ secrets.SSH_HOST }}
-      SSH_PORT: ${{ secrets.SSH_PORT }}
-      SSH_USER: ${{ secrets.SSH_USER }}
     steps:
-      - name: Check that all secrets are set
+      - name: Check that the secret is set
         env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          missing=0
-          for name in SSH_HOST SSH_PORT SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
-            [ -n "${!name}" ] || { echo "::error::Secret $name is missing"; missing=1; }
-          done
-          exit $missing
+          DEPLOY_SSH: ${{ secrets.DEPLOY_SSH }}
+        run: '[ -n "$DEPLOY_SSH" ] || { echo "::error::Secret DEPLOY_SSH is missing"; exit 1; }'
 
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
@@ -48,12 +39,8 @@ jobs:
 
       - name: Prepare SSH
         env:
-          SSH_KEY: ${{ secrets.SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy; printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts)
-          (umask 077; printf 'Host trial\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config)
+          DEPLOY_SSH: ${{ secrets.DEPLOY_SSH }}
+        run: bash deploy/ssh-setup.sh
 
       - name: Check the target and back up the database
         run: ssh trial "bash -s -- '$DOMAIN'" < deploy/before.sh
