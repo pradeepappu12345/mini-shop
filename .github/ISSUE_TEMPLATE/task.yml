@@ -1,0 +1,11 @@
+name: Task for Claude
+description: Type what you want changed on the shop. Claude writes the code.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What should change?
+      description: Keep @claude in the text. One small task per issue works best.
+      value: "@claude "
+    validations:
+      required: true

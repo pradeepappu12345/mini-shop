@@ -10,6 +10,12 @@ A small Laravel shop for testing ticket-to-deployment automation. No payment is 
     php artisan migrate --seed
     php artisan serve
 
+## Giving Claude a task
+
+Open a new issue with the "Task for Claude" form. Claude works on its own branch and replies in the issue with a link to open a pull request. The tests run on the pull request, and merging it deploys the change. Only the repository owner can start Claude.
+
+This needs the [Claude GitHub app](https://github.com/apps/claude) on this repository and one Actions secret: `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, with a Claude plan) or `ANTHROPIC_API_KEY`.
+
 ## Deployment
 
 Merging to `main` runs the tests. If they pass, GitHub points the `ready` branch at that version. The trial site checks that branch every minute and updates itself. A green run means the version was tested and handed over; `/version.txt` on the site shows which version is live, because GitHub cannot reach the site to check. Pull requests run the tests only.
