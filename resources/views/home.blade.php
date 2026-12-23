@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', 'Products')
 @section('content')
+<h2>Welcome to Mini Shop</h2>
 <div class="grid">
     @forelse ($products as $product)
         <article>
