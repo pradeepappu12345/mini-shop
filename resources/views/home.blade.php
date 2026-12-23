@@ -1,5 +1,5 @@
 @extends('layout')
-@section('title', 'Products')
+@section('title', 'Products Items')
 @section('content')
 <h2>Welcome to Mini Shop</h2>
 <div class="grid">
