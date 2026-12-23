@@ -12,15 +12,19 @@ A small Laravel shop for testing ticket-to-deployment automation. No payment is 
 
 ## Deployment
 
-Merging to `main` runs the tests, then deploys to the trial site. Pull requests run the tests only.
+Merging to `main` runs the tests. If they pass, GitHub points the `ready` branch at that version. The trial site checks that branch every minute and updates itself. The run turns green once the new version is live. Pull requests run the tests only.
 
 One-time setup:
 
-1. In hPanel, create a separate empty website, set it to PHP 8.3 or newer and turn on SSH Access.
+1. In hPanel, create a separate empty website, with PHP 8.3 or newer.
 2. On the server, mark it as the trial site: `touch ~/domains/<domain>/.trial-site`. Never create this file on the live site.
-3. Add the deployment public key in hPanel.
-4. In GitHub, under Settings > Secrets and variables > Actions, add one repository secret, `DEPLOY_SSH`. Line 1 is `<host> <port> <user>`, line 2 is the server's `known_hosts` line, and the rest is the private key. The site's domain is set in `.github/workflows/deploy.yml`.
+3. Copy `deploy/update.sh` to `~/domains/<domain>/mini-shop/deploy/` and run it once.
+4. In hPanel, add a Cron Job that runs every minute:
 
-The first deployment creates `.env`, the app key and the SQLite database on the server. Later deployments keep them and back up the database first, in `~/domains/<domain>/backups`.
+       /bin/bash $HOME/domains/<domain>/mini-shop/deploy/update.sh <domain> >> $HOME/domains/<domain>/update.log 2>&1
 
-If a deployment fails partway, the site stays in maintenance mode. Fix the problem and run the workflow again.
+The first update creates `.env`, the app key and the SQLite database. Later updates keep them and back up the database first, in `~/domains/<domain>/backups`.
+
+If an update fails partway, the site stays in maintenance mode and that version is not retried. Read `update.log`, then merge a fix.
+
+If the repository becomes private, the site needs a read-only deploy key to fetch updates.

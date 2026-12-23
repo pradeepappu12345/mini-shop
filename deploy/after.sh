@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs on the server after files are copied: first-time setup, database changes, caches.
-# Usage: bash -s -- <domain>
+# Usage: bash <this file> <domain>
 set -euo pipefail
 
 # Wrapped in a function with no input, because the script itself arrives on standard input

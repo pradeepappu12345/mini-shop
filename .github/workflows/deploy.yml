@@ -21,56 +21,26 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     env:
       DOMAIN: close-mediumaquamarine-guanaco-64.hostingersite.com
     steps:
-      - name: Check that the secret is set
-        env:
-          DEPLOY_SSH: ${{ secrets.DEPLOY_SSH }}
-        run: '[ -n "$DEPLOY_SSH" ] || { echo "::error::Secret DEPLOY_SSH is missing"; exit 1; }'
-
       - uses: actions/checkout@v5
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          coverage: none
-      - name: Install packages for the server
-        run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+      # Hostinger does not accept SSH connections from GitHub, so the site fetches this
+      # branch itself, once a minute, using deploy/update.sh.
+      - name: Mark this version as ready
+        run: git push --force origin "HEAD:refs/heads/ready"
 
-      - name: Prepare SSH
-        env:
-          DEPLOY_SSH: ${{ secrets.DEPLOY_SSH }}
-        run: bash deploy/ssh-setup.sh
-
-      - name: Connect to the server
+      - name: Wait for the site to update
         run: |
-          for try in 1 2 3; do
-            ssh -o BatchMode=yes trial true && exit 0
-            sleep 5
+          for i in $(seq 1 40); do
+            live=$(curl -sS --max-time 15 "https://$DOMAIN/version.txt?$GITHUB_RUN_ID-$i" || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then echo "This version is live."; exit 0; fi
+            sleep 12
           done
-          echo "::error::GitHub could not connect to the server over SSH"
+          echo "::error::The site did not update. Check update.log in the site's folder on Hostinger."
           exit 1
 
-      - name: Check the target and back up the database
-        run: ssh trial "bash -s -- '$DOMAIN'" < deploy/before.sh
-
-      - name: Copy files
-        run: |
-          # The app sits outside public_html, so .env and the database are not reachable from the web.
-          rsync -rlz --delete \
-            --exclude='/.git/' --exclude='/.github/' --exclude='/.env' --exclude='/storage/' \
-            --exclude='/bootstrap/cache/' --exclude='/database/*.sqlite*' --exclude='/tests/' \
-            ./ "trial:domains/$DOMAIN/mini-shop/"
-          sed "s|__DIR__.'/../|__DIR__.'/../mini-shop/|g" public/index.php > /tmp/index.php
-          rsync -rlz --exclude='/index.php' public/ "trial:domains/$DOMAIN/public_html/"
-          rsync -z /tmp/index.php "trial:domains/$DOMAIN/public_html/index.php"
-
-      - name: Apply database changes and refresh caches
-        run: ssh trial "bash -s -- '$DOMAIN'" < deploy/after.sh
-
       - name: Check the site loads
-        run: |
-          # 401 is accepted because the trial site may be password protected.
-          code=$(curl -sS -o /tmp/page.html -w '%{http_code}' --retry 3 --max-time 30 "https://$DOMAIN/up")
-          echo "HTTP $code"
-          [ "$code" = 200 ] || [ "$code" = 401 ]
+        run: curl -sSf -o /dev/null --retry 3 --max-time 30 "https://$DOMAIN/up"
