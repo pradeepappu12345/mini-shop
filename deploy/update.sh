@@ -43,6 +43,7 @@ main() {
     rsync -rlz --exclude='/index.php' "$next/public/" "$site/public_html/"
     mv "$site/.index.php" "$site/public_html/index.php"
     bash "$next/deploy/after.sh" "$domain"
+    curl -sSf -o /dev/null --retry 3 --max-time 30 "https://$domain/up" || { echo "FAILED: the site does not load after the update."; exit 1; }
 
     echo "$want" > "$site/.deployed"
     echo "$want" > "$site/public_html/version.txt"

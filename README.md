@@ -12,7 +12,7 @@ A small Laravel shop for testing ticket-to-deployment automation. No payment is 
 
 ## Deployment
 
-Merging to `main` runs the tests. If they pass, GitHub points the `ready` branch at that version. The trial site checks that branch every minute and updates itself. The run turns green once the new version is live. Pull requests run the tests only.
+Merging to `main` runs the tests. If they pass, GitHub points the `ready` branch at that version. The trial site checks that branch every minute and updates itself. A green run means the version was tested and handed over; `/version.txt` on the site shows which version is live, because GitHub cannot reach the site to check. Pull requests run the tests only.
 
 One-time setup:
 
@@ -25,6 +25,6 @@ One-time setup:
 
 The first update creates `.env`, the app key and the SQLite database. Later updates keep them and back up the database first, in `~/domains/<domain>/backups`.
 
-If an update fails partway, the site stays in maintenance mode and that version is not retried. Read `~/domains/<domain>/update.log`, then merge a fix.
+If an update fails partway, the site may stay in maintenance mode, and that version is not retried. Read `~/domains/<domain>/update.log`, then merge a fix.
 
 If the repository becomes private, the site needs a read-only deploy key to fetch updates.
