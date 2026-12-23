@@ -10,7 +10,7 @@ problem=0
 fail() { echo "::error::DEPLOY_SSH: $1"; problem=1; }
 
 if [[ "$flat" =~ ([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\ ([0-9]+)\ ([a-z][a-z0-9_]+) ]]; then
-    printf 'Host trial\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' \
+    printf 'Host trial\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ConnectTimeout 20\n  ServerAliveInterval 15\n' \
         "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}" > ~/.ssh/config
 else
     fail "the first line (host, port, user) is missing"

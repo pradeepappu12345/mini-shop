@@ -42,6 +42,15 @@ jobs:
           DEPLOY_SSH: ${{ secrets.DEPLOY_SSH }}
         run: bash deploy/ssh-setup.sh
 
+      - name: Connect to the server
+        run: |
+          for try in 1 2 3; do
+            ssh -o BatchMode=yes trial true && exit 0
+            sleep 5
+          done
+          echo "::error::GitHub could not connect to the server over SSH"
+          exit 1
+
       - name: Check the target and back up the database
         run: ssh trial "bash -s -- '$DOMAIN'" < deploy/before.sh
 
