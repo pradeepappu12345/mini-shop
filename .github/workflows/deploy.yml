@@ -1,0 +1,70 @@
+name: Deploy to trial site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-trial
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    needs: tests
+    # Skipped until the DEPLOY_DOMAIN repository variable is set.
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_DOMAIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - name: Install packages for the server
+        run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy; printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts)
+          (umask 077; printf 'Host trial\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n' "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config)
+
+      - name: Check the target and back up the database
+        run: ssh trial "bash -s -- '$DOMAIN'" < deploy/before.sh
+
+      - name: Copy files
+        run: |
+          # The app sits outside public_html, so .env and the database are not reachable from the web.
+          rsync -rlz --delete \
+            --exclude='/.git/' --exclude='/.github/' --exclude='/.env' --exclude='/storage/' \
+            --exclude='/bootstrap/cache/' --exclude='/database/*.sqlite*' --exclude='/tests/' \
+            ./ "trial:domains/$DOMAIN/mini-shop/"
+          sed "s|__DIR__.'/../|__DIR__.'/../mini-shop/|g" public/index.php > /tmp/index.php
+          rsync -rlz --exclude='/index.php' public/ "trial:domains/$DOMAIN/public_html/"
+          rsync -z /tmp/index.php "trial:domains/$DOMAIN/public_html/index.php"
+
+      - name: Apply database changes and refresh caches
+        run: ssh trial "bash -s -- '$DOMAIN'" < deploy/after.sh
+
+      - name: Check the site loads
+        run: |
+          # 401 is accepted because the trial site may be password protected.
+          code=$(curl -sS -o /tmp/page.html -w '%{http_code}' --retry 3 --max-time 30 "https://$DOMAIN/up")
+          echo "HTTP $code"
+          [ "$code" = 200 ] || [ "$code" = 401 ]
