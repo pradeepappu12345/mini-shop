@@ -1,6 +1,6 @@
 # Mini Shop
 
-Small Laravel 13 shop used to trial ticket-to-deployment automation. Needs PHP 8.4 or newer.
+Small Laravel 13 shop used to trial ticket-to-deployment automation. Needs PHP 8.3 or newer.
 
 - Run tests with `php artisan test`. Every change needs tests, and all tests must pass.
 - Format PHP with `vendor/bin/pint`.

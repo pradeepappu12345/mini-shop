@@ -13,8 +13,8 @@ site="$HOME/domains/$domain"
 cd "$site/mini-shop"
 
 php_bin=php
-for v in 84 85; do [ -x "/opt/alt/php$v/usr/bin/php" ] && { php_bin="/opt/alt/php$v/usr/bin/php"; break; }; done
-"$php_bin" -r 'exit(PHP_VERSION_ID >= 80401 ? 0 : 1);' || { echo "STOPPED: PHP 8.4.1 or newer is needed."; exit 1; }
+for v in 83 84 85; do [ -x "/opt/alt/php$v/usr/bin/php" ] && { php_bin="/opt/alt/php$v/usr/bin/php"; break; }; done
+"$php_bin" -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' || { echo "STOPPED: PHP 8.3 or newer is needed."; exit 1; }
 
 mkdir -p bootstrap/cache storage/logs storage/app/public storage/framework/{cache/data,sessions,views}
 rm -f bootstrap/cache/*.php # Drop the previous release's caches.

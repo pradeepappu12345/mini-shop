@@ -16,7 +16,7 @@ Merging to `main` runs the tests, then deploys to the trial site. Pull requests 
 
 One-time setup:
 
-1. In hPanel, create a separate empty website, set it to PHP 8.4 or newer and turn on SSH Access.
+1. In hPanel, create a separate empty website, set it to PHP 8.3 or newer and turn on SSH Access.
 2. On the server, mark it as the trial site: `touch ~/domains/<domain>/.trial-site`. Never create this file on the live site.
 3. Add the deployment public key in hPanel.
 4. In GitHub, under Settings > Secrets and variables > Actions, add one repository secret, `DEPLOY_SSH`. Line 1 is `<host> <port> <user>`, line 2 is the server's `known_hosts` line, and the rest is the private key. The site's domain is set in `.github/workflows/deploy.yml`.

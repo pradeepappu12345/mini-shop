@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.3'
           coverage: none
       - name: Install packages for the server
         run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader

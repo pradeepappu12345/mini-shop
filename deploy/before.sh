@@ -19,7 +19,7 @@ command -v rsync >/dev/null || { echo "STOPPED: rsync is not available on the se
 mkdir -p "$app"
 if [ -f "$app/database/database.sqlite" ]; then
     php_bin=php
-    for v in 84 85; do [ -x "/opt/alt/php$v/usr/bin/php" ] && { php_bin="/opt/alt/php$v/usr/bin/php"; break; }; done
+    for v in 83 84 85; do [ -x "/opt/alt/php$v/usr/bin/php" ] && { php_bin="/opt/alt/php$v/usr/bin/php"; break; }; done
     [ -f "$app/vendor/autoload.php" ] && "$php_bin" "$app/artisan" down --retry=30
     mkdir -p "$site/backups"
     cp "$app/database/database.sqlite" "$site/backups/$(date +%Y%m%d-%H%M%S).sqlite"
