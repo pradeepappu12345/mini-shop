@@ -1,0 +1,35 @@
+name: Check Claude token
+
+# Says whether the saved Claude token works, and why not. Never prints the token.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/claude-check.yml']
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - name: Check the format
+        run: |
+          t="$CLAUDE_CODE_OAUTH_TOKEN"
+          [ -n "$t" ] || { echo "::error::CLAUDE_CODE_OAUTH_TOKEN is empty"; exit 1; }
+          [[ "$t" != *[[:space:]]* ]] || { echo "::error::The token contains a space or line break. Paste it again as one line."; exit 1; }
+          [[ "$t" == sk-ant-oat* ]] || { echo "::error::This is not a token from 'claude setup-token'. It must start with sk-ant-oat."; exit 1; }
+          [ "${#t}" -ge 90 ] || { echo "::error::The token is too short, so part of it is missing."; exit 1; }
+          echo "The format looks right."
+      - name: Ask Claude a one-word question
+        run: |
+          npm install --silent --global @anthropic-ai/claude-code
+          if out=$(timeout 90 claude -p "Reply with only the word OK" --max-turns 1 < /dev/null 2>&1); then
+            echo "::notice::Claude answered, so the token works."
+          else
+            echo "::error::Claude refused: $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-300)"
+            exit 1
+          fi
