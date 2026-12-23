@@ -24,6 +24,11 @@ class ShopTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Mug')->assertSee('₹249.00');
     }
 
+    public function test_home_heading_is_products_items(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<h1>Products Items</h1>', false);
+    }
+
     public function test_home_shows_welcome_heading(): void
     {
         $this->get('/')->assertOk()->assertSee('<h2>Welcome to Mini Shop</h2>', false);
