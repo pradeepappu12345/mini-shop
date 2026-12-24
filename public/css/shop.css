@@ -16,6 +16,7 @@ article form { margin-top: 1rem; }
 .order { margin-bottom: 1rem; } .order ul { margin: 0; }
 button, .button { display: inline-block; font: inherit; font-weight: 600; color: #fff; background: var(--brand); border: 0; border-radius: 6px; padding: .6rem 1rem; cursor: pointer; text-decoration: none; }
 button:hover, .button:hover { filter: brightness(1.15); }
+.add-to-cart { background: #1a56db; }
 :focus-visible { outline: 3px solid #e0a030; outline-offset: 2px; }
 .link { background: none; color: var(--brand); padding: 0; font-weight: 400; text-decoration: underline; }
 .stack { display: grid; gap: 1rem; max-width: 420px; justify-items: start; }

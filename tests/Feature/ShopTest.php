@@ -45,6 +45,13 @@ class ShopTest extends TestCase
         $this->get('/')->assertSee('© 2026 Mini Shop Pradeep. Trial site: orders are not real and no payment is taken.');
     }
 
+    public function test_add_to_cart_button_is_blue(): void
+    {
+        $this->product();
+        $this->get('/')->assertSee('class="add-to-cart"', false);
+        $this->assertStringContainsString('.add-to-cart { background: #1a56db; }', file_get_contents(public_path('css/shop.css')));
+    }
+
     public function test_customer_can_register(): void
     {
         $this->post('/register', ['name' => 'Asha', 'email' => 'asha@example.com', 'password' => 'secret-pass', 'password_confirmation' => 'secret-pass'])
