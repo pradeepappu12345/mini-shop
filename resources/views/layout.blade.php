@@ -27,6 +27,6 @@
     <h1>@yield('title')</h1>
     @yield('content')
 </main>
-<footer>© 2026 Mini Shop Pradeep. Trial site: orders are not real and no payment is taken.</footer>
+<footer>© 2026 Hari's Shop. Trial site: orders are not real and no payment is taken.</footer>
 </body>
 </html>

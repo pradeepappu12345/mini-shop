@@ -42,18 +42,18 @@ class ShopTest extends TestCase
 
     public function test_home_shows_welcome_heading(): void
     {
-        $this->get('/')->assertOk()->assertSee('<h2>Welcome to Mini Shop Pradeep</h2>', false);
+        $this->get('/')->assertOk()->assertSee("<h2>Welcome to Hari's Shop</h2>", false);
     }
 
     public function test_header_shows_shop_name(): void
     {
-        config(['app.name' => 'Mini Shop Pradeep']);
-        $this->get('/')->assertSee('<a class="brand" href="'.route('home').'">Mini Shop Pradeep</a>', false);
+        config(['app.name' => "Hari's Shop"]);
+        $this->get('/')->assertSee('<a class="brand" href="'.route('home').'">Hari&#039;s Shop</a>', false);
     }
 
     public function test_footer_says_this_is_a_trial_site(): void
     {
-        $this->get('/')->assertSee('© 2026 Mini Shop Pradeep. Trial site: orders are not real and no payment is taken.');
+        $this->get('/')->assertSee("© 2026 Hari's Shop. Trial site: orders are not real and no payment is taken.", false);
     }
 
     public function test_add_to_cart_button_is_pink(): void
