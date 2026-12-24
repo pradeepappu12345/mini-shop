@@ -24,6 +24,17 @@ class ShopTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Mug')->assertSee('₹249.00');
     }
 
+    public function test_home_product_card_keeps_details_and_add_to_cart(): void
+    {
+        $product = $this->product();
+        $this->get('/')->assertOk()
+            ->assertSee('class="product-card"', false)
+            ->assertSee('Test item')
+            ->assertSee('₹249.00')
+            ->assertSee(route('cart.add', $product), false)
+            ->assertSee('Add Mug to cart');
+    }
+
     public function test_home_heading_is_products_items(): void
     {
         $this->get('/')->assertOk()->assertSee('<h1>Products Items</h1>', false);
