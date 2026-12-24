@@ -63,6 +63,34 @@ class ShopTest extends TestCase
         $this->assertStringContainsString('.add-to-cart { background: #db2777; }', file_get_contents(public_path('css/shop.css')));
     }
 
+    public function test_home_shows_sliders_and_category_banners(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('data-slider', false)
+            ->assertSee('aria-label="Featured offers"', false)
+            ->assertSee('aria-label="Promotions"', false)
+            ->assertSee('Shop by category')
+            ->assertSee('data-prev', false)
+            ->assertSee('data-dot="2"', false)
+            ->assertSee('js/slider.js', false);
+        $this->assertFileExists(public_path('js/slider.js'));
+    }
+
+    public function test_product_card_shows_photo_or_letter_fallback(): void
+    {
+        $this->product('Mug')->update(['image_url' => 'https://images.unsplash.com/photo-1?w=800']);
+        $this->product('Lamp');
+        $this->get('/')->assertOk()
+            ->assertSee('<img src="https://images.unsplash.com/photo-1?w=800" alt="Mug"', false)
+            ->assertSee('<span aria-hidden="true">L</span>', false);
+    }
+
+    public function test_seeder_gives_every_product_a_photo(): void
+    {
+        $this->seed();
+        $this->assertSame(0, Product::whereNull('image_url')->count());
+    }
+
     public function test_customer_can_register(): void
     {
         $this->post('/register', ['name' => 'Asha', 'email' => 'asha@example.com', 'password' => 'secret-pass', 'password_confirmation' => 'secret-pass'])
