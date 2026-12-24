@@ -1,7 +1,7 @@
 @extends('layout')
 @section('title', 'Products Items')
 @section('content')
-<h2>Welcome to Mini Shop Pradeep</h2>
+<h2>Welcome to Hari's Shop</h2>
 @php
     $photo = fn (string $id, int $w = 1200) => "https://images.unsplash.com/photo-{$id}?auto=format&fit=crop&w={$w}&q=75";
     $hero = [
